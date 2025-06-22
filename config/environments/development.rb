@@ -26,7 +26,9 @@ Rails.application.configure do
   end
 
   # Change to :null_store to avoid any caching.
-  config.cache_store = :memory_store
+  # config.cache_store = :memory_store
+  config.cache_store = :solid_cache_store # Use Solid Cache for caching in development.
+  # Rails “relation solid_cache_entries does not exist” workaround on supabase - Read more at: https://medium.com/@icyfarhan/rails-relation-solid-cache-entries-does-not-exist-workaround-on-supabase-60b58b5d16a7
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local

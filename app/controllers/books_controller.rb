@@ -3,36 +3,31 @@ class BooksController < ApplicationController
 
   # GET /books or /books.json
   def index
-    page = params[:page].to_i || 1
-    per_page = params[:per_page].to_i || 10
+    page = params[:page]&.to_i || 1
+    per_page = params[:per_page]&.to_i || 10
+    cache_key = [ :books, page, per_page ]
 
-    @foo = Rails.cache.fetch([ :foo, page, per_page ], expires_in: 30.seconds) do
-      Rails.logger.info "► @foo → Carregando do banco de dados e salvando no cache!"
-      { foo: "bar" }
+    # NOTE: the array os keys will be evaluated with .joins('/'). e.g. [:books, 1, 10] will be evaluated as "books/1/10"
+    @books = Rails.cache.fetch(cache_key, expires_in: 2.minutes) do
+      Rails.logger.info "► #{cache_key} → Carregando do banco de dados e salvando no cache!"
+      Book.includes(:author).limit(per_page).offset((page.to_i - 1) * per_page.to_i)
     end
 
     # This cache will work only if the cache is enabled in the development environment.
     # You can enable it by running `rails dev:cache` in the terminal.
     # If the cache is not enabled, this line will return nil.
+    Rails.logger.info "#{Rails.cache.read(cache_key)}"
     # NOTE: if you try to acess this cache value in the Rails console, it will return nil due the MemoryStore that don't shared cache between processes.
     # If you want to acess the cache in multiple processes (e.g. Rails console, multiple dynos, etc.) consider using a different cache store like Redis.
-    Rails.logger.info "#{Rails.cache.read([ :foo, page, per_page ])}"
-
-    # NOTE: the array os keys will be evaluated with .joins('/'). e.g. [:books, 1, 10] will be evaluated as "books/1/10"
-    @books = Rails.cache.fetch([ :books, page, per_page ], expires_in: 3.minutes) do
-      Rails.logger.info "► @books → Carregando do banco de dados e salvando no cache!"
-      Book.includes(:author).limit(per_page).offset((page.to_i - 1) * per_page.to_i)
-    end
-
-    Rails.logger.info "#{Rails.cache.read([ :books, page, per_page ])}"
   end
 
   # GET /books/1 or /books/1.json
   def show
+    cache_key = [ :books, params[:id] ]
     # cache_key_with_version will build a cache key that includes the book's id and updated_at timestamp.
-    @book = Rails.cache.fetch(cache_key_with_version, expires_in: 5.minutes) do
-      Rails.logger.info "► @book → Carregando do banco de dados e salvando no cache!"
-      @book
+    @book = Rails.cache.fetch(cache_key, expires_in: 10.seconds) do
+      Rails.logger.info "► #{cache_key} → Carregando do banco de dados e salvando no cache!"
+      Book.includes(:author).find(params[:id])
     end
   end
 

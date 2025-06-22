@@ -8,7 +8,7 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
-250.times do |i|
+50.times do |i|
   Author.find_or_create_by!(name: "Author #{i + 1}").tap do |author|
     15.times do |j|
       author.books.find_or_create_by!(title: "Book #{j + 1}")

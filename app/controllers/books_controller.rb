@@ -13,10 +13,13 @@ class BooksController < ApplicationController
       Book.includes(:author).limit(per_page).offset((page.to_i - 1) * per_page.to_i)
     end
 
+    # The line below will not cache the result. Used to test the view cache - see app/views/books/index.html.erb:19
+    # @books = Book.includes(:author).order(updated_at: :desc).limit(per_page).offset((page.to_i - 1) * per_page.to_i)
+
     # This cache will work only if the cache is enabled in the development environment.
     # You can enable it by running `rails dev:cache` in the terminal.
     # If the cache is not enabled, this line will return nil.
-    Rails.logger.info "#{Rails.cache.read(cache_key)}"
+    # Rails.logger.info "#{cache_key} → #{Rails.cache.read(cache_key)}"
     # NOTE: if you try to acess this cache value in the Rails console, it will return nil due the MemoryStore that don't shared cache between processes.
     # If you want to acess the cache in multiple processes (e.g. Rails console, multiple dynos, etc.) consider using a different cache store like Redis.
   end
